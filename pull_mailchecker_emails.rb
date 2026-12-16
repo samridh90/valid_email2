@@ -36,12 +36,14 @@ deny_listed_tlds = %w[me ml id]
 result_emails = (existing_emails + remote_emails).map(&:strip) - allow_listed_emails
 result_emails = result_emails.map do |line|
   ts = line.chomp.split(".")
+  next if ts.empty?
+
   if ts.last.size == 2 && !deny_listed_tlds.include?(ts.last)
     ts.last(3).join(".")
   else
     ts.last(2).join(".")
   end
-end.uniq.sort
+end.compact.uniq.sort
 result_emails -= allow_listed_emails
 
 File.open("config/disposable_email_domains.txt", "w") { |f| f.puts(result_emails) }
